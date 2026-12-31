@@ -15,6 +15,7 @@
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
 header{background:var(--sea);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 16px 16px}
+header a{color:#fff;display:inline-flex;align-items:center;min-height:44px;margin-bottom:-10px}
 .wrap{max-width:680px;margin:auto}
 h1{font-size:1.6rem;margin:0;line-height:1.2}
 #checked{margin:4px 0 0;color:#c4dbe2;font-size:.9rem}
@@ -60,7 +61,7 @@ footer a{color:var(--act)}
 </style>
 </head>
 <body>
-<header><div class="wrap"><h1>לוח הפלגות</h1><p id="checked">טוען…</p></div></header>
+<header><div class="wrap"><h1>לוח הפלגות</h1><p id="checked">טוען…</p><a href="notify.html">התראות לטלפון</a></div></header>
 <main class="wrap">
 <input type="search" id="q" placeholder="חיפוש: עגינה, GPS, שם מדריך" aria-label="חיפוש חופשי">
 <fieldset><legend>מקום</legend><div class="chips" id="place"></div></fieldset>
