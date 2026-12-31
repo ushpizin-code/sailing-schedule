@@ -33,6 +33,7 @@ summary{min-height:44px;display:flex;align-items:center;color:var(--act);font-we
 summary::before{content:"+";width:1.2em;font-size:1.2rem}
 details[open] summary::before{content:"−"}
 .toggle{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:8px}
+.toggle+.toggle{margin-top:0}
 .toggle input{width:22px;height:22px;accent-color:var(--act)}
 .bar{display:flex;justify-content:space-between;align-items:center;min-height:44px;margin-top:6px;border-top:1px solid var(--line)}
 #clear{border:0;background:none;color:var(--act);min-height:44px;font-weight:600}
@@ -61,7 +62,7 @@ footer a{color:var(--act)}
 <body>
 <header><div class="wrap"><h1>לוח הפלגות</h1><p id="checked">טוען…</p></div></header>
 <main class="wrap">
-<input type="search" id="q" placeholder="חיפוש: עגינה, GPS, אדם בים" aria-label="חיפוש חופשי">
+<input type="search" id="q" placeholder="חיפוש: עגינה, GPS, שם מדריך" aria-label="חיפוש חופשי">
 <fieldset><legend>מקום</legend><div class="chips" id="place"></div></fieldset>
 <fieldset><legend>סוג הפלגה</legend><div class="chips" id="type"></div></fieldset>
 <details id="more"><summary>תאריך, יום וכלי שיט</summary>
@@ -69,6 +70,7 @@ footer a{color:var(--act)}
 <fieldset><legend>יום בשבוע</legend><div class="chips" id="dow"></div></fieldset>
 <label style="display:block;margin-top:12px"><span class="lab">כלי שיט</span><select id="boat"></select></label>
 </details>
+<label class="toggle"><input type="checkbox" id="guide">רק הפלגות עם מדריך</label>
 <label class="toggle"><input type="checkbox" id="all">הצגת הפלגות מלאות ושעברו</label>
 <div class="bar"><strong id="count" aria-live="polite"></strong><button id="clear" type="button">ניקוי סינון</button></div>
 <ul id="list"></ul>
@@ -78,13 +80,14 @@ footer a{color:var(--act)}
 <script>
 const $=id=>document.getElementById(id),DAYS=["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","שבת"],
 MONTHS=["ינו׳","פבר׳","מרץ","אפר׳","מאי","יוני","יולי","אוג׳","ספט׳","אוק׳","נוב׳","דצמ׳"],
-EMPTY=()=>({q:"",place:[],type:[],dow:[],from:"",to:"",boat:"",all:false});
+EMPTY=()=>({q:"",place:[],type:[],dow:[],from:"",to:"",boat:"",guide:false,all:false});
 const ANDROID=/Android/i.test(navigator.userAgent);
 let F=EMPTY(),data=null;
 try{F={...F,...JSON.parse(localStorage.getItem("sail-filters")||"{}")}}catch{}
 const el=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s!=null)e.textContent=s;return e};
 const dow=d=>new Date(d+"T12:00:00Z").getUTCDay();
 const nowIL=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Jerusalem",dateStyle:"short",timeStyle:"short"}).format(new Date()).replace(" ","T");
+const plain=t=>t.toLowerCase().replace(/['"’׳״`]/g,"");
 const recent=t=>t&&Date.now()-Date.parse(t)<3*864e5;
 const uniq=k=>[...new Set(data.sailings.map(s=>s[k]).filter(Boolean))].sort();
 function chips(id,opts){
@@ -99,7 +102,7 @@ function controls(){
   chips("place",uniq("place").map(v=>[v,v]));chips("type",uniq("type").map(v=>[v,v]));chips("dow",DAYS.map((l,i)=>[i,l]));
   $("boat").replaceChildren(new Option("כל כלי השיט",""),...uniq("boat").map(v=>new Option(v,v)));
   for(const k of["q","from","to","boat"])$(k).value=F[k];
-  $("all").checked=F.all;if(F.from||F.to||F.boat||F.dow.length)$("more").open=true;
+  $("all").checked=F.all;$("guide").checked=F.guide;if(F.from||F.to||F.boat||F.dow.length)$("more").open=true;
 }
 function trip(s,past){
   const li=el("li","trip"+(s.soldOut||past?" off":"")),day=el("div","day"),b=el("div");
@@ -109,6 +112,7 @@ function trip(s,past){
   b.append(el("h2","",s.topic||s.title));
   const t=el("p"),time=el("bdi","time",s.start+"–"+s.end);time.dir="ltr";t.append(time," · "+s.place+(s.pier?", רציף "+s.pier:""));b.append(t);
   const sub=el("p","sub"),boat=el("bdi","",s.boat);sub.append((s.topic?s.title:s.type)+" · ",boat);b.append(sub);
+  if(s.instructor)b.append(el("p","","מדריך: "+s.instructor));
   const extra=[s.price&&"מחיר: "+s.price,s.maxPeople&&"עד "+s.maxPeople+" משתתפים"].filter(Boolean).join(" · ");
   if(extra)b.append(el("p","sub",extra));
   const acts=el("div","acts");
@@ -121,10 +125,10 @@ function trip(s,past){
 function render(){
   try{localStorage.setItem("sail-filters",JSON.stringify(F))}catch{}
   if(!data)return;
-  const now=nowIL(),words=F.q.toLowerCase().split(/\s+/).filter(Boolean),isPast=s=>s.date+"T"+s.start<=now;
-  const match=data.sailings.filter(s=>{const hay=[s.title,s.topic,s.boat,s.place,s.type].join(" ").toLowerCase();
+  const now=nowIL(),words=plain(F.q).split(/\s+/).filter(Boolean),isPast=s=>s.date+"T"+s.start<=now;
+  const match=data.sailings.filter(s=>{const hay=plain([s.title,s.topic,s.boat,s.place,s.type,s.instructor||""].join(" "));
     return words.every(w=>hay.includes(w))&&(!F.place.length||F.place.includes(s.place))&&(!F.type.length||F.type.includes(s.type))
-      &&(!F.dow.length||F.dow.includes(dow(s.date)))&&(!F.from||s.date>=F.from)&&(!F.to||s.date<=F.to)&&(!F.boat||s.boat===F.boat)});
+      &&(!F.dow.length||F.dow.includes(dow(s.date)))&&(!F.from||s.date>=F.from)&&(!F.to||s.date<=F.to)&&(!F.boat||s.boat===F.boat)&&(!F.guide||s.instructor)});
   const show=match.filter(s=>F.all||!s.soldOut&&!isPast(s)),hid=match.length-show.length;
   $("list").replaceChildren(...show.map(s=>trip(s,isPast(s))));
   $("count").textContent=show.length===1?"הפלגה אחת":show.length+" הפלגות";
@@ -142,7 +146,7 @@ async function load(){
   }catch{if(!data){$("checked").textContent="";$("msg").hidden=false;$("msg").textContent="לא הצלחנו לטעון את הרשימה. בדקו את החיבור ורעננו את הדף."}}
 }
 for(const k of["q","from","to","boat"])$(k).addEventListener("input",()=>{F[k]=$(k).value;render()});
-$("all").onchange=()=>{F.all=$("all").checked;render()};
+for(const k of["all","guide"])$(k).onchange=()=>{F[k]=$(k).checked;render()};
 $("clear").onclick=()=>{F=EMPTY();if(data)controls();render()};
 let last=Date.now();document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-last>6e5){last=Date.now();load()}});
 load();
