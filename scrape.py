@@ -104,8 +104,16 @@ def fetch_list():
 
 def add_details(item):
     page = get(item["link"])
+    if "מאפיינים" not in page:
+        raise ValueError("unexpected details page")   # keep what we already know
     item["price"] = field(page, "מחיר")
     item["maxPeople"] = field(page, "מקסימום משתתפים")
+    item["instructor"] = field(page, "מדריך")
+
+
+def details_due(item, hour):
+    """Every sailing is re-read each 4 hours, as instructors are often added late."""
+    return "instructor" not in item or int(re.sub(r"\D", "", item["id"]) or 0) % 4 == hour % 4
 
 
 def merge(items, old, now):
@@ -114,7 +122,7 @@ def merge(items, old, now):
     for i in items:
         prev = known.get(i["id"])
         if prev:
-            for k in ("price", "maxPeople", "newAt", "reopenedAt"):
+            for k in ("price", "maxPeople", "instructor", "newAt", "reopenedAt"):
                 if k in prev:
                     i[k] = prev[k]
             if prev["soldOut"] and not i["soldOut"]:
@@ -141,7 +149,7 @@ def main():
             old = json.load(f)
     items = merge(fetch_list(), old, now)
     for i in items:
-        if "price" not in i:
+        if details_due(i, int(time.time()) // 3600):
             time.sleep(1)      # be gentle with the site
             try:
                 add_details(i)
