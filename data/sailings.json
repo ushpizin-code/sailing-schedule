@@ -1,22 +1,5 @@
 [
  {
-  "id": "6000",
-  "title": "הפלגת מועדון פתוחה הרצליה",
-  "topic": "הפלגת שקיעה",
-  "type": "פתוחה",
-  "date": "2026-12-31",
-  "start": "15:00",
-  "end": "17:00",
-  "place": "הרצליה",
-  "pier": "E",
-  "boat": "Tomer Refael",
-  "soldOut": false,
-  "link": "https://sailor.co.il/S6000_%D7%94%D7%A4%D7%9C%D7%92%D7%AA%D7%9E%D7%95%D7%A2%D7%93%D7%95%D7%9F%D7%A4%D7%AA%D7%95%D7%97%D7%94",
-  "price": "ללא עלות",
-  "maxPeople": "7",
-  "instructor": ""
- },
- {
   "id": "6341",
   "title": "הפלגת מועדון מודרכת יפו",
   "topic": "ניווט לפי GPS",
