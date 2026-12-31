@@ -26,7 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Check the sailing site
-        run: python3 scrape.py && python3 icons.py
+        run: python3 scrape.py && python3 calendar_files.py && python3 icons.py
       - name: Remember changes
         run: |
           git add data
