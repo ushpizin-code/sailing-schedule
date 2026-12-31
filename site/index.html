@@ -52,8 +52,9 @@ h2{font-size:1.12rem;margin:0;line-height:1.3;overflow-wrap:anywhere}
 .tag.full{background:none;color:var(--no);border:1px solid}
 .go{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:10px;padding:0 20px;border-radius:8px;background:var(--act);color:var(--on);font-weight:600;text-decoration:none}
 .acts{display:flex;flex-wrap:wrap;gap:0 8px}
-.acts .go{padding:0 14px}
+.go svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .go.cal,.off .go{background:none;border:1px solid var(--line);color:var(--act)}
+.go.cal{width:46px;padding:0}
 button.go{cursor:pointer}
 .off h2,.off .day b{color:var(--mute)}
 :focus-visible{outline:3px solid var(--flag);outline-offset:2px}
@@ -88,6 +89,9 @@ const ANDROID=/Android/i.test(navigator.userAgent);
 let F=EMPTY(),data=null;
 try{F={...F,...JSON.parse(localStorage.getItem("sail-filters")||"{}")}}catch{}
 const el=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s!=null)e.textContent=s;return e};
+const ICONS={calendar:"M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM8 3v4M16 3v4M3 10h18M12 13v5M9.5 15.5h5",
+share:"M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.6 10.5l6.8-4M8.6 13.5l6.8 4"};
+const icon=(e,name,label,title)=>{e.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICONS[name]+'"/></svg>';e.title=label;e.setAttribute("aria-label",label+": "+title)};
 const dow=d=>new Date(d+"T12:00:00Z").getUTCDay();
 const nowIL=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Jerusalem",dateStyle:"short",timeStyle:"short"}).format(new Date()).replace(" ","T");
 const plain=t=>t.toLowerCase().replace(/['"’׳״`]/g,"");
@@ -133,8 +137,8 @@ function trip(s,past){
   const acts=el("div","acts");
   if(/^https:\/\/sailor\.co\.il\//.test(s.link)){const a=el("a","go",s.soldOut||past?"לפרטים":"להזמנה");a.href=s.link;a.target="_blank";a.rel="noopener";acts.append(a)}
   const cal=ANDROID?s.gcal:s.ics;
-  if(cal&&!past){const c=el("a","go cal","ליומן");c.href=cal;if(ANDROID)c.target="_blank";c.rel="noopener";c.setAttribute("aria-label","הוספה ליומן: "+(s.topic||s.title));acts.append(c)}
-  if(!past&&s.link){const h=el("button","go cal","שיתוף");h.type="button";h.setAttribute("aria-label","שיתוף: "+(s.topic||s.title));h.onclick=()=>share(s);acts.append(h)}
+  if(cal&&!past){const c=el("a","go cal");icon(c,"calendar","הוספה ליומן",s.topic||s.title);c.href=cal;if(ANDROID)c.target="_blank";c.rel="noopener";acts.append(c)}
+  if(!past&&s.link){const h=el("button","go cal");icon(h,"share","שיתוף",s.topic||s.title);h.type="button";h.onclick=()=>share(s);acts.append(h)}
   b.append(acts);
   li.append(day,b);return li;
 }
