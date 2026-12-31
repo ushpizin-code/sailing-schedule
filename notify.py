@@ -1,12 +1,18 @@
-"""Sends one phone notification (through ntfy) when sailings are added or reopen.
+"""Sends one browser push notification when sailings are added or reopen.
 
-The channel name comes from the repository secret NTFY_TOPIC, so it stays private.
+The phone's code comes from the repository secret WEB_PUSH (made on site/notify.html).
 """
-import json, os, time, urllib.request
+import base64, json, os, time, urllib.parse, urllib.request
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-SERVER = os.environ.get("NTFY_SERVER", "https://ntfy.sh")
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.asymmetric import ec
+from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+
 SITE = "https://ushpizin-code.github.io/sailing-schedule/"
 DAYS = ["ב׳", "ג׳", "ד׳", "ה׳", "ו׳", "שבת", "א׳"]
 SHOWN = 8
@@ -41,34 +47,80 @@ def message(news):
     return f"{len(news)} הפלגות חדשות או שהתפנו", text, SITE
 
 
-def send(topic, title, text, link, quiet):
-    body = json.dumps({"topic": topic, "title": title, "message": text, "click": link,
-                       "tags": ["sailboat"], "priority": 2 if quiet else 4}).encode()
+def unb64(value):
+    return base64.urlsafe_b64decode(value + "=" * (-len(value) % 4))
+
+
+def b64(raw):
+    return base64.urlsafe_b64encode(raw).rstrip(b"=").decode()
+
+
+def point(key):
+    return key.public_key().public_bytes(Encoding.X962, PublicFormat.UncompressedPoint)
+
+
+def hkdf(salt, secret, info, size):
+    return HKDF(hashes.SHA256(), size, salt, info).derive(secret)
+
+
+def encrypt(data, device):
+    """Web Push message encryption (RFC 8291): only the phone can read it."""
+    phone, once, salt = unb64(device["p256dh"]), ec.generate_private_key(ec.SECP256R1()), os.urandom(16)
+    shared = once.exchange(ec.ECDH(), ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP256R1(), phone))
+    secret = hkdf(unb64(device["auth"]), shared, b"WebPush: info\0" + phone + point(once), 32)
+    key = hkdf(salt, secret, b"Content-Encoding: aes128gcm\0", 16)
+    nonce = hkdf(salt, secret, b"Content-Encoding: nonce\0", 12)
+    header = salt + (4096).to_bytes(4, "big") + bytes([65]) + point(once)
+    return header + AESGCM(key).encrypt(nonce, data + b"\2", None)
+
+
+def signature(device):
+    """Proves to the push service that the message comes from this phone's own code."""
+    key = ec.derive_private_key(int.from_bytes(unb64(device["key"]), "big"), ec.SECP256R1())
+    site = urllib.parse.urlsplit(device["endpoint"])
+    claims = {"aud": f"{site.scheme}://{site.netloc}", "exp": int(time.time()) + 12 * 3600, "sub": SITE}
+    text = ".".join(b64(json.dumps(part).encode()) for part in ({"typ": "JWT", "alg": "ES256"}, claims))
+    r, s = decode_dss_signature(key.sign(text.encode(), ec.ECDSA(hashes.SHA256())))
+    return f"vapid t={text}.{b64(r.to_bytes(32, 'big') + s.to_bytes(32, 'big'))}, k={b64(point(key))}"
+
+
+def send(device, title, text, link, quiet):
+    data = json.dumps({"title": title, "body": text, "url": link, "quiet": quiet}, ensure_ascii=False).encode()
     for wait in (15, 60, 0):
+        req = urllib.request.Request(device["endpoint"], data=encrypt(data, device), headers={
+            "Authorization": signature(device), "Content-Encoding": "aes128gcm",
+            "Content-Type": "application/octet-stream", "TTL": "86400", "Urgency": "normal" if quiet else "high"})
         try:
-            req = urllib.request.Request(SERVER, data=body, headers={"Content-Type": "application/json"})
             urllib.request.urlopen(req, timeout=30).close()
             return print("Notification sent")
         except OSError as e:
-            print("Notification failed:", e)
-            if not wait:
-                raise
+            code = getattr(e, "code", None)
+            print("Notification failed:", code or type(e).__name__)
+            if code in (404, 410):
+                raise SystemExit("The phone is no longer registered. Make a new code on the notifications page.")
+            if not wait or code in (400, 401, 403, 413):
+                raise SystemExit("The push service refused the message")
             time.sleep(wait)
 
 
 def main():
-    topic = os.environ.get("NTFY_TOPIC", "").strip()
-    if not topic:
-        return print("NTFY_TOPIC is not set, so notifications are off")
+    code = os.environ.get("WEB_PUSH", "").strip()
+    if not code:
+        return print("WEB_PUSH is not set, so notifications are off")
+    try:
+        device = json.loads(code)
+        assert device["endpoint"].startswith("https://") and device["key"] and device["p256dh"] and device["auth"]
+    except (ValueError, KeyError, TypeError, AssertionError):
+        raise SystemExit("WEB_PUSH is not a complete code. Copy it again from the notifications page.") from None
     clock = datetime.now(ZoneInfo("Asia/Jerusalem"))
     quiet = clock.hour >= 23 or clock.hour < 7      # arrives silently at night
     if os.environ.get("SEND_TEST") == "true":
-        send(topic, "בדיקה: ההתראות פועלות", "כאן יופיעו הפלגות חדשות והפלגות שהתפנה בהן מקום.", SITE, False)
+        send(device, "בדיקה: ההתראות פועלות", "כאן יופיעו הפלגות חדשות והפלגות שהתפנה בהן מקום.", SITE, False)
     with open("site/data.json", encoding="utf-8") as f:
         news = find_news(json.load(f), clock.strftime("%Y-%m-%dT%H:%M"))
     if not news:
         return print("Nothing new")
-    send(topic, *message(news), quiet)
+    send(device, *message(news), quiet)
 
 
 if __name__ == "__main__":
