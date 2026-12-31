@@ -13,7 +13,8 @@
   "soldOut": false,
   "link": "https://sailor.co.il/S6000_%D7%94%D7%A4%D7%9C%D7%92%D7%AA%D7%9E%D7%95%D7%A2%D7%93%D7%95%D7%9F%D7%A4%D7%AA%D7%95%D7%97%D7%94",
   "price": "ללא עלות",
-  "maxPeople": "7"
+  "maxPeople": "7",
+  "instructor": ""
  },
  {
   "id": "6341",
@@ -29,7 +30,8 @@
   "soldOut": false,
   "link": "https://sailor.co.il/S6341_%D7%94%D7%A4%D7%9C%D7%92%D7%AA%D7%9E%D7%95%D7%A2%D7%93%D7%95%D7%9F%D7%A4%D7%AA%D7%95%D7%97%D7%94",
   "price": "ללא עלות",
-  "maxPeople": "6"
+  "maxPeople": "6",
+  "instructor": "אבנר אביעד"
  },
  {
   "id": "6342",
@@ -45,7 +47,8 @@
   "soldOut": false,
   "link": "https://sailor.co.il/S6342_%D7%94%D7%A4%D7%9C%D7%92%D7%AA%D7%9E%D7%95%D7%A2%D7%93%D7%95%D7%9F%D7%A4%D7%AA%D7%95%D7%97%D7%94",
   "price": "ללא עלות",
-  "maxPeople": "6"
+  "maxPeople": "6",
+  "instructor": "יואב ברקאי"
  },
  {
   "id": "6343",
@@ -61,7 +64,8 @@
   "soldOut": false,
   "link": "https://sailor.co.il/S6343_%D7%94%D7%A4%D7%9C%D7%92%D7%AA%D7%9E%D7%95%D7%A2%D7%93%D7%95%D7%9F%D7%A4%D7%AA%D7%95%D7%97%D7%94",
   "price": "ללא עלות",
-  "maxPeople": "6"
+  "maxPeople": "6",
+  "instructor": "ג'קי ברשטיין"
  },
  {
   "id": "6344",
@@ -77,7 +81,8 @@
   "soldOut": true,
   "link": "https://sailor.co.il/S6344_%D7%94%D7%A4%D7%9C%D7%92%D7%AA%D7%9E%D7%95%D7%A2%D7%93%D7%95%D7%9F%D7%A4%D7%AA%D7%95%D7%97%D7%94",
   "price": "ללא עלות",
-  "maxPeople": "6"
+  "maxPeople": "6",
+  "instructor": "ארי לביא"
  },
  {
   "id": "6345",
@@ -93,7 +98,8 @@
   "soldOut": false,
   "link": "https://sailor.co.il/S6345_%D7%94%D7%A4%D7%9C%D7%92%D7%AA%D7%9E%D7%95%D7%A2%D7%93%D7%95%D7%9F%D7%A4%D7%AA%D7%95%D7%97%D7%94",
   "price": "ללא עלות",
-  "maxPeople": "6"
+  "maxPeople": "6",
+  "instructor": "אבנר אביעד"
  },
  {
   "id": "6346",
@@ -109,7 +115,8 @@
   "soldOut": true,
   "link": "https://sailor.co.il/S6346_%D7%94%D7%A4%D7%9C%D7%92%D7%AA%D7%9E%D7%95%D7%A2%D7%93%D7%95%D7%9F%D7%A4%D7%AA%D7%95%D7%97%D7%94",
   "price": "ללא עלות",
-  "maxPeople": "7"
+  "maxPeople": "7",
+  "instructor": ""
  },
  {
   "id": "6347",
@@ -125,7 +132,8 @@
   "soldOut": false,
   "link": "https://sailor.co.il/S6347_%D7%94%D7%A4%D7%9C%D7%92%D7%AA%D7%9E%D7%95%D7%A2%D7%93%D7%95%D7%9F%D7%A4%D7%AA%D7%95%D7%97%D7%94",
   "price": "ללא עלות",
-  "maxPeople": "6"
+  "maxPeople": "6",
+  "instructor": ""
  },
  {
   "id": "6348",
@@ -141,7 +149,8 @@
   "soldOut": false,
   "link": "https://sailor.co.il/S6348_%D7%94%D7%A4%D7%9C%D7%92%D7%AA%D7%9E%D7%95%D7%A2%D7%93%D7%95%D7%9F%D7%A4%D7%AA%D7%95%D7%97%D7%94",
   "price": "ללא עלות",
-  "maxPeople": "6"
+  "maxPeople": "6",
+  "instructor": ""
  },
  {
   "id": "6349",
@@ -157,7 +166,8 @@
   "soldOut": false,
   "link": "https://sailor.co.il/S6349_%D7%94%D7%A4%D7%9C%D7%92%D7%AA%D7%9E%D7%95%D7%A2%D7%93%D7%95%D7%9F%D7%A4%D7%AA%D7%95%D7%97%D7%94",
   "price": "ללא עלות",
-  "maxPeople": "3"
+  "maxPeople": "3",
+  "instructor": ""
  },
  {
   "id": "6350",
@@ -173,7 +183,8 @@
   "soldOut": true,
   "link": "https://sailor.co.il/S6350_%D7%94%D7%A4%D7%9C%D7%92%D7%AA%D7%9E%D7%95%D7%A2%D7%93%D7%95%D7%9F%D7%A4%D7%AA%D7%95%D7%97%D7%94",
   "price": "ללא עלות",
-  "maxPeople": "6"
+  "maxPeople": "6",
+  "instructor": ""
  },
  {
   "id": "6351",
@@ -189,7 +200,8 @@
   "soldOut": true,
   "link": "https://sailor.co.il/S6351_%D7%94%D7%A4%D7%9C%D7%92%D7%AA%D7%9E%D7%95%D7%A2%D7%93%D7%95%D7%9F%D7%A4%D7%AA%D7%95%D7%97%D7%94",
   "price": "ללא עלות",
-  "maxPeople": "6"
+  "maxPeople": "6",
+  "instructor": "ערן טל"
  },
  {
   "id": "6352",
@@ -205,7 +217,8 @@
   "soldOut": true,
   "link": "https://sailor.co.il/S6352_%D7%94%D7%A4%D7%9C%D7%92%D7%AA%D7%9E%D7%95%D7%A2%D7%93%D7%95%D7%9F%D7%A4%D7%AA%D7%95%D7%97%D7%94",
   "price": "ללא עלות",
-  "maxPeople": "6"
+  "maxPeople": "6",
+  "instructor": ""
  },
  {
   "id": "6353",
@@ -221,7 +234,8 @@
   "soldOut": false,
   "link": "https://sailor.co.il/S6353_%D7%94%D7%A4%D7%9C%D7%92%D7%AA%D7%9E%D7%95%D7%A2%D7%93%D7%95%D7%9F%D7%A4%D7%AA%D7%95%D7%97%D7%94",
   "price": "ללא עלות",
-  "maxPeople": "6"
+  "maxPeople": "6",
+  "instructor": ""
  },
  {
   "id": "6354",
@@ -237,7 +251,8 @@
   "soldOut": false,
   "link": "https://sailor.co.il/S6354_%D7%94%D7%A4%D7%9C%D7%92%D7%AA%D7%9E%D7%95%D7%A2%D7%93%D7%95%D7%9F%D7%A4%D7%AA%D7%95%D7%97%D7%94",
   "price": "ללא עלות",
-  "maxPeople": "7"
+  "maxPeople": "7",
+  "instructor": ""
  },
  {
   "id": "6355",
@@ -253,7 +268,8 @@
   "soldOut": false,
   "link": "https://sailor.co.il/S6355_%D7%94%D7%A4%D7%9C%D7%92%D7%AA%D7%9E%D7%95%D7%A2%D7%93%D7%95%D7%9F%D7%A4%D7%AA%D7%95%D7%97%D7%94",
   "price": "ללא עלות",
-  "maxPeople": "6"
+  "maxPeople": "6",
+  "instructor": ""
  },
  {
   "id": "6356",
@@ -269,7 +285,8 @@
   "soldOut": false,
   "link": "https://sailor.co.il/S6356_%D7%94%D7%A4%D7%9C%D7%92%D7%AA%D7%9E%D7%95%D7%A2%D7%93%D7%95%D7%9F%D7%A4%D7%AA%D7%95%D7%97%D7%94",
   "price": "ללא עלות",
-  "maxPeople": "6"
+  "maxPeople": "6",
+  "instructor": "ארי לביא"
  },
  {
   "id": "6357",
@@ -285,7 +302,8 @@
   "soldOut": false,
   "link": "https://sailor.co.il/S6357_%D7%94%D7%A4%D7%9C%D7%92%D7%AA%D7%9E%D7%95%D7%A2%D7%93%D7%95%D7%9F%D7%A4%D7%AA%D7%95%D7%97%D7%94",
   "price": "ללא עלות",
-  "maxPeople": "6"
+  "maxPeople": "6",
+  "instructor": ""
  },
  {
   "id": "6358",
@@ -301,7 +319,8 @@
   "soldOut": true,
   "link": "https://sailor.co.il/S6358_%D7%94%D7%A4%D7%9C%D7%92%D7%AA%D7%9E%D7%95%D7%A2%D7%93%D7%95%D7%9F%D7%A4%D7%AA%D7%95%D7%97%D7%94",
   "price": "ללא עלות",
-  "maxPeople": "6"
+  "maxPeople": "6",
+  "instructor": ""
  },
  {
   "id": "6359",
@@ -317,7 +336,8 @@
   "soldOut": false,
   "link": "https://sailor.co.il/S6359_%D7%94%D7%A4%D7%9C%D7%92%D7%AA%D7%9E%D7%95%D7%A2%D7%93%D7%95%D7%9F%D7%A4%D7%AA%D7%95%D7%97%D7%94",
   "price": "ללא עלות",
-  "maxPeople": "6"
+  "maxPeople": "6",
+  "instructor": ""
  },
  {
   "id": "6360",
@@ -333,7 +353,8 @@
   "soldOut": true,
   "link": "https://sailor.co.il/S6360_%D7%94%D7%A4%D7%9C%D7%92%D7%AA%D7%9E%D7%95%D7%A2%D7%93%D7%95%D7%9F%D7%A4%D7%AA%D7%95%D7%97%D7%94",
   "price": "ללא עלות",
-  "maxPeople": "6"
+  "maxPeople": "6",
+  "instructor": ""
  },
  {
   "id": "6361",
@@ -349,7 +370,8 @@
   "soldOut": false,
   "link": "https://sailor.co.il/S6361_%D7%94%D7%A4%D7%9C%D7%92%D7%AA%D7%9E%D7%95%D7%A2%D7%93%D7%95%D7%9F%D7%A4%D7%AA%D7%95%D7%97%D7%94",
   "price": "ללא עלות",
-  "maxPeople": "6"
+  "maxPeople": "6",
+  "instructor": ""
  },
  {
   "id": "6362",
@@ -365,7 +387,8 @@
   "soldOut": true,
   "link": "https://sailor.co.il/S6362_%D7%94%D7%A4%D7%9C%D7%92%D7%AA%D7%9E%D7%95%D7%A2%D7%93%D7%95%D7%9F%D7%A4%D7%AA%D7%95%D7%97%D7%94",
   "price": "ללא עלות",
-  "maxPeople": "6"
+  "maxPeople": "6",
+  "instructor": ""
  },
  {
   "id": "6363",
@@ -381,7 +404,8 @@
   "soldOut": true,
   "link": "https://sailor.co.il/S6363_%D7%94%D7%A4%D7%9C%D7%92%D7%AA%D7%9E%D7%95%D7%A2%D7%93%D7%95%D7%9F%D7%A4%D7%AA%D7%95%D7%97%D7%94",
   "price": "ללא עלות",
-  "maxPeople": "6"
+  "maxPeople": "6",
+  "instructor": ""
  },
  {
   "id": "6364",
@@ -397,7 +421,8 @@
   "soldOut": true,
   "link": "https://sailor.co.il/S6364_%D7%94%D7%A4%D7%9C%D7%92%D7%AA%D7%9E%D7%95%D7%A2%D7%93%D7%95%D7%9F%D7%A4%D7%AA%D7%95%D7%97%D7%94",
   "price": "ללא עלות",
-  "maxPeople": "8"
+  "maxPeople": "8",
+  "instructor": "אור ברנט"
  },
  {
   "id": "6365",
@@ -413,6 +438,7 @@
   "soldOut": false,
   "link": "https://sailor.co.il/S6365_%D7%94%D7%A4%D7%9C%D7%92%D7%AA%D7%9E%D7%95%D7%A2%D7%93%D7%95%D7%9F%D7%A4%D7%AA%D7%95%D7%97%D7%94",
   "price": "ללא עלות",
-  "maxPeople": "6"
+  "maxPeople": "6",
+  "instructor": ""
  }
 ]
