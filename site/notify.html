@@ -21,6 +21,91 @@ main{padding:16px 16px calc(32px + env(safe-area-inset-bottom))}
 p{margin:0 0 12px}
 button,.btn{font:inherit;font-weight:600;min-height:48px;padding:0 20px;border-radius:8px;border:1px solid var(--act);background:var(--act);color:var(--on);display:inline-flex;align-items:center;text-decoration:none}
 .btn{background:none;color:var(--act)}
+#msg{font-weight:600;margin-top:14px}
+.sub{color:var(--mute);font-size:.93rem}
+:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a href="./">חזרה ללוח ההפלגות</a><h1>התראות על הפלגות</h1></div></header>
+<main class="wrap">
+<p>התראה תישלח כשנוספת הפלגה שאפשר להזמין, או כשמתפנה מקום בהפלגה מלאה. בלילה ההתראות מגיעות בשקט.</p>
+<button id="on" type="button" hidden>הפעלת התראות</button>
+<button id="off" class="btn" type="button" hidden>הפסקת התראות</button>
+<p id="msg" role="status">רק רגע…</p>
+<p class="sub">ההרשמה היא למכשיר ולדפדפן הזה בלבד. נשמרים רק הכתובת והמפתחות שהדפדפן יוצר לשליחת התראות, בלי שם, מספר טלפון או אימייל. הפסקת ההתראות מוחקת אותם.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id),say=t=>$("msg").textContent=t;
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const able="serviceWorker"in navigator&&"PushManager"in window&&"Notification"in window;
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const bytes=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+let cfg,reg;
+const show=on=>{$("on").hidden=on;$("off").hidden=!on;$("on").disabled=$("off").disabled=false};
+// A subscription counts only if it was made for this site's current key.
+async function current(){const s=await reg.pushManager.getSubscription();
+  return s&&s.options.applicationServerKey&&b64(s.options.applicationServerKey)===cfg.key?s:null}
+async function post(path,sub){
+  const {endpoint,keys}=sub.toJSON();
+  const r=await fetch(cfg.api+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({endpoint,p256dh:keys.p256dh,auth:keys.auth})});
+  if(!r.ok)throw new Error(r.status===409?"רשימת המכשירים מלאה.":"שירות ההרשמה לא זמין כרגע. נסו שוב מאוחר יותר.");
+}
+async function start(){
+  if(!able)return say(IOS?"באייפון צריך קודם להוסיף את לוח ההפלגות למסך הבית (שיתוף, ואז הוספה למסך הבית), לפתוח אותו מהסמל ולחזור לדף הזה.":"הדפדפן הזה לא תומך בהתראות. פתחו את הדף ב־Chrome.");
+  const r=await fetch("push.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("ההתראות עדיין לא מוכנות.");
+  cfg=await r.json();
+  await navigator.serviceWorker.register("sw.js");reg=await navigator.serviceWorker.ready;
+  const sub=Notification.permission==="granted"&&await current();
+  if(sub)await post("/subscribe",sub);
+  show(!!sub);say(sub?"ההתראות פעילות במכשיר הזה.":"");
+}
+$("on").onclick=async()=>{
+  $("on").disabled=true;say("רק רגע…");let sub;
+  try{
+    if(await Notification.requestPermission()!=="granted"){show(false);return say("ההתראות חסומות. אפשר לאשר אותן בהגדרות האתר בדפדפן ולנסות שוב.")}
+    sub=await current();
+    if(!sub){const old=await reg.pushManager.getSubscription();if(old)await old.unsubscribe();
+      sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes(cfg.key)})}
+    await post("/subscribe",sub);
+    show(true);say("ההתראות פעילות במכשיר הזה.");
+    await reg.showNotification("ההתראות פעילות",{body:"נודיע כשתתווסף הפלגה או יתפנה מקום.",icon:"icon-512.png",lang:"he",dir:"rtl"}).catch(()=>{});
+  }catch(e){if(sub)await sub.unsubscribe().catch(()=>{});show(false);say("ההפעלה לא הצליחה: "+(e.message||e))}
+};
+$("off").onclick=async()=>{
+  $("off").disabled=true;say("רק רגע…");
+  try{const sub=await reg.pushManager.getSubscription();
+    if(sub){await post("/unsubscribe",sub).catch(()=>{});await sub.unsubscribe()}
+    show(false);say("ההתראות הופסקו במכשיר הזה.");
+  }catch(e){show(true);say("ההפסקה לא הצליחה: "+(e.message||e))}
+};
+start().catch(e=>say("שגיאה: "+(e.message||e)));
+</script>
+</body>
+</html>
+
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>התראות על הפלגות</title>
+<meta name="theme-color" content="#0b3b4f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+:root{color-scheme:light dark;--bg:#eef4f5;--card:#fff;--ink:#10303c;--mute:#53707b;--line:#cbdadd;--act:#0a6b83;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#081c25;--card:#10303c;--ink:#e8f2f4;--mute:#a0bac2;--line:#29505e;--act:#7ed0e2;--on:#06222c}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+header{background:#0b3b4f;color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 16px}
+header a{color:#c4dbe2;display:inline-flex;align-items:center;min-height:44px}
+.wrap{max-width:680px;margin:auto}
+h1{font-size:1.6rem;margin:0;line-height:1.2}h2{font-size:1.12rem;margin:24px 0 6px}
+main{padding:16px 16px calc(32px + env(safe-area-inset-bottom))}
+p{margin:0 0 12px}
+button,.btn{font:inherit;font-weight:600;min-height:48px;padding:0 20px;border-radius:8px;border:1px solid var(--act);background:var(--act);color:var(--on);display:inline-flex;align-items:center;text-decoration:none}
+.btn{background:none;color:var(--act)}
 textarea{width:100%;height:120px;font:13px/1.4 ui-monospace,monospace;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:inherit;margin-bottom:10px}
 ol{padding-inline-start:22px;margin:0 0 14px}li{margin-bottom:8px}
 #msg{font-weight:600;margin-top:14px}
