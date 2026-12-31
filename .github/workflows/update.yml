@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "17 * * * *"   # every hour, at 17 minutes past
   workflow_dispatch:        # the "Run workflow" button
+    inputs:
+      test:
+        description: Send a test notification
+        type: boolean
+        default: false
   push:
     branches: [main]
 
@@ -37,6 +42,12 @@ jobs:
             git pull --rebase
             git push
           fi
+      - name: Send phone notifications
+        continue-on-error: true   # a failed message must not block the page
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          SEND_TEST: ${{ inputs.test }}
+        run: python3 notify.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
