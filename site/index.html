@@ -49,7 +49,8 @@ h2{font-size:1.12rem;margin:0;line-height:1.3;overflow-wrap:anywhere}
 .tag{display:inline-block;font-size:.82rem;font-weight:700;border-radius:4px;padding:1px 8px;margin-bottom:4px;background:var(--flag);color:#332300}
 .tag.full{background:none;color:var(--no);border:1px solid}
 .go{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:10px;padding:0 20px;border-radius:8px;background:var(--act);color:var(--on);font-weight:600;text-decoration:none}
-.off .go{background:none;border:1px solid var(--line);color:var(--act)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.go.cal,.off .go{background:none;border:1px solid var(--line);color:var(--act)}
 .off h2,.off .day b{color:var(--mute)}
 :focus-visible{outline:3px solid var(--flag);outline-offset:2px}
 #msg{padding:24px 0;text-align:center;color:var(--mute)}
@@ -78,6 +79,7 @@ footer a{color:var(--act)}
 const $=id=>document.getElementById(id),DAYS=["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","שבת"],
 MONTHS=["ינו׳","פבר׳","מרץ","אפר׳","מאי","יוני","יולי","אוג׳","ספט׳","אוק׳","נוב׳","דצמ׳"],
 EMPTY=()=>({q:"",place:[],type:[],dow:[],from:"",to:"",boat:"",all:false});
+const ANDROID=/Android/i.test(navigator.userAgent);
 let F=EMPTY(),data=null;
 try{F={...F,...JSON.parse(localStorage.getItem("sail-filters")||"{}")}}catch{}
 const el=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s!=null)e.textContent=s;return e};
@@ -109,7 +111,11 @@ function trip(s,past){
   const sub=el("p","sub"),boat=el("bdi","",s.boat);sub.append((s.topic?s.title:s.type)+" · ",boat);b.append(sub);
   const extra=[s.price&&"מחיר: "+s.price,s.maxPeople&&"עד "+s.maxPeople+" משתתפים"].filter(Boolean).join(" · ");
   if(extra)b.append(el("p","sub",extra));
-  if(/^https:\/\/sailor\.co\.il\//.test(s.link)){const a=el("a","go",s.soldOut||past?"לפרטים":"להזמנה");a.href=s.link;a.target="_blank";a.rel="noopener";b.append(a)}
+  const acts=el("div","acts");
+  if(/^https:\/\/sailor\.co\.il\//.test(s.link)){const a=el("a","go",s.soldOut||past?"לפרטים":"להזמנה");a.href=s.link;a.target="_blank";a.rel="noopener";acts.append(a)}
+  const cal=ANDROID?s.gcal:s.ics;
+  if(cal&&!past){const c=el("a","go cal","ליומן");c.href=cal;if(ANDROID)c.target="_blank";c.rel="noopener";c.setAttribute("aria-label","הוספה ליומן: "+(s.topic||s.title));acts.append(c)}
+  b.append(acts);
   li.append(day,b);return li;
 }
 function render(){
