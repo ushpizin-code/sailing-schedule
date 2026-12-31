@@ -51,8 +51,10 @@ h2{font-size:1.12rem;margin:0;line-height:1.3;overflow-wrap:anywhere}
 .tag{display:inline-block;font-size:.82rem;font-weight:700;border-radius:4px;padding:1px 8px;margin-bottom:4px;background:var(--flag);color:#332300}
 .tag.full{background:none;color:var(--no);border:1px solid}
 .go{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:10px;padding:0 20px;border-radius:8px;background:var(--act);color:var(--on);font-weight:600;text-decoration:none}
-.acts{display:flex;flex-wrap:wrap;gap:8px}
+.acts{display:flex;flex-wrap:wrap;gap:0 8px}
+.acts .go{padding:0 14px}
 .go.cal,.off .go{background:none;border:1px solid var(--line);color:var(--act)}
+button.go{cursor:pointer}
 .off h2,.off .day b{color:var(--mute)}
 :focus-visible{outline:3px solid var(--flag);outline-offset:2px}
 #msg{padding:24px 0;text-align:center;color:var(--mute)}
@@ -105,6 +107,18 @@ function controls(){
   for(const k of["q","from","to","boat"])$(k).value=F[k];
   $("all").checked=F.all;$("guide").checked=F.guide;if(F.from||F.to||F.boat||F.dow.length)$("more").open=true;
 }
+function shareText(s){
+  const day=dow(s.date)==6?"שבת":"יום "+DAYS[dow(s.date)],[y,m,d]=s.date.split("-").map(Number);
+  return [(s.topic||s.title)+(s.topic?"\n"+s.title:""),`${day}, ${d}.${m}.${y}, בשעות ${s.start} עד ${s.end}`,
+    s.place+(s.pier?", רציף "+s.pier:""),s.boat&&"כלי שיט: "+s.boat,s.instructor&&"מדריך: "+s.instructor,
+    [s.price&&"מחיר: "+s.price,s.maxPeople&&"עד "+s.maxPeople+" משתתפים"].filter(Boolean).join(", "),
+    s.soldOut?"ההפלגה מלאה כרגע. לפרטים:":"לפרטים ולהזמנה:",s.link].filter(Boolean).join("\n");
+}
+async function share(s){
+  const text=shareText(s);
+  if(navigator.share)try{return await navigator.share({text})}catch(e){if(e.name==="AbortError")return}
+  window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank","noopener");
+}
 function trip(s,past){
   const li=el("li","trip"+(s.soldOut||past?" off":"")),day=el("div","day"),b=el("div");
   day.append(el("span","",dow(s.date)==6?"שבת":"יום "+DAYS[dow(s.date)]),el("b","",+s.date.slice(8)),el("span","",MONTHS[+s.date.slice(5,7)-1]));
@@ -120,6 +134,7 @@ function trip(s,past){
   if(/^https:\/\/sailor\.co\.il\//.test(s.link)){const a=el("a","go",s.soldOut||past?"לפרטים":"להזמנה");a.href=s.link;a.target="_blank";a.rel="noopener";acts.append(a)}
   const cal=ANDROID?s.gcal:s.ics;
   if(cal&&!past){const c=el("a","go cal","ליומן");c.href=cal;if(ANDROID)c.target="_blank";c.rel="noopener";c.setAttribute("aria-label","הוספה ליומן: "+(s.topic||s.title));acts.append(c)}
+  if(!past&&s.link){const h=el("button","go cal","שיתוף");h.type="button";h.setAttribute("aria-label","שיתוף: "+(s.topic||s.title));h.onclick=()=>share(s);acts.append(h)}
   b.append(acts);
   li.append(day,b);return li;
 }
