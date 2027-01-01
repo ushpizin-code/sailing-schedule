@@ -265,7 +265,7 @@
   "place": "הרצליה",
   "pier": "C",
   "boat": "Fifty Express",
-  "soldOut": false,
+  "soldOut": true,
   "link": "https://sailor.co.il/S6356_%D7%94%D7%A4%D7%9C%D7%92%D7%AA%D7%9E%D7%95%D7%A2%D7%93%D7%95%D7%9F%D7%A4%D7%AA%D7%95%D7%97%D7%94",
   "price": "ללא עלות",
   "maxPeople": "6",
