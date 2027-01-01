@@ -19,7 +19,7 @@ header a{color:#fff;display:inline-flex;align-items:center;min-height:44px;margi
 .wrap{max-width:680px;margin:auto}
 h1{font-size:1.6rem;margin:0;line-height:1.2}
 #checked{margin:4px 0 0;color:#c4dbe2;font-size:.9rem}
-#checked.old{color:var(--flag);font-weight:600}
+#checked.old{display:table;background:#c62828;color:#fff;font-weight:600;border-radius:4px;padding:3px 10px}
 main{padding:14px 16px calc(32px + env(safe-area-inset-bottom))}
 input,select,button{font:inherit;color:inherit}
 input[type=search],input[type=date],select{width:100%;min-width:0;height:46px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);-webkit-appearance:none;appearance:none}
@@ -159,7 +159,7 @@ async function load(){
   try{
     const r=await fetch("data.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;
     data=await r.json();controls();$("src").href=data.source;
-    const c=new Date(data.checkedAt),old=Date.now()-c>6*36e5;
+    const c=new Date(data.checkedAt),old=Date.now()-c>3*36e5;
     $("checked").className=old?"old":"";
     $("checked").textContent=(old?"שימו לב, לא עודכן מאז ":"נבדק לאחרונה: ")+c.toLocaleString("he-IL",{timeZone:"Asia/Jerusalem",day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"});
     render();
